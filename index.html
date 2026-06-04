@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr Iqra Muhammad — Data Scientist & AI Engineer</title>
+  <meta name="description" content="Data Scientist & AI Engineer specialising in multi-agent systems, RAG pipelines, healthcare AI, and full-stack applications." />
+  <meta name="author" content="Dr Iqra Muhammad" />
+  <meta name="theme-color" content="#090D0C" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #090D0C;
+      --bg2: #0F1512;
+      --fg: #E8EDE8;
+      --muted: #5A6B5A;
+      --accent: #7CFC7C;
+      --accent2: #3DFF8F;
+      --line: rgba(255,255,255,0.06);
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter Tight', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+    /* ── SELECTION ── */
+    ::selection { background: var(--accent); color: #000; }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+      transition: opacity 0.6s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-text { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.2em; }
+    .loader-bar { width: 120px; height: 1px; background: var(--line); position: relative; }
+    .loader-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.8s ease; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 20px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9,13,12,0.85);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo { font-family: var(--mono); font-size: 13px; color: var(--fg); text-decoration: none; letter-spacing: 0.05em; }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--fg); }
+    .nav-status { font-family: var(--mono); font-size: 11px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--line); margin: 0; }
+
+    /* ── SECTION LABEL ── */
+    .sec-label {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      letter-spacing: 0.2em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 60px;
+    }
+    .sec-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+    /* ── SECTION ── */
+    section { padding: 120px 0; border-bottom: 1px solid var(--line); }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-top: 80px;
+    }
+    .hero-inner { width: 100%; }
+    .hero-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.15em; margin-bottom: 40px; display: flex; gap: 40px; }
+    .hero-meta span b { color: var(--fg); font-weight: 400; }
+    .hero-name {
+      font-size: clamp(56px, 9vw, 130px);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      margin-bottom: 40px;
+    }
+    .hero-name .first { display: block; }
+    .hero-name .last { display: block; color: var(--accent); }
+    .hero-sub { font-family: var(--mono); font-size: 13px; color: var(--muted); max-width: 480px; line-height: 1.8; margin-bottom: 60px; }
+    .hero-ctas { display: flex; gap: 20px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 14px 28px; border: 1px solid; text-decoration: none;
+      transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { border-color: var(--accent); color: var(--accent); }
+    .btn-primary:hover { background: var(--accent); color: #000; }
+    .btn-ghost { border-color: var(--line); color: var(--muted); }
+    .btn-ghost:hover { border-color: var(--fg); color: var(--fg); }
+    .hero-stats {
+      margin-top: 100px; display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--line); border: 1px solid var(--line);
+    }
+    .stat { background: var(--bg); padding: 24px; }
+    .stat-num { font-family: var(--mono); font-size: 28px; font-weight: 400; color: var(--accent); }
+    .stat-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.15em; margin-top: 4px; }
+
+    /* ── ABOUT ── */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .about-img-wrap {
+      border: 1px solid var(--line); position: relative;
+      aspect-ratio: 3/4; overflow: hidden; background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .about-img-wrap img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(20%); }
+    .about-img-placeholder {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      text-align: center; padding: 40px;
+    }
+    .about-img-label {
+      position: absolute; bottom: 16px; left: 16px;
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      background: rgba(9,13,12,0.8); padding: 6px 10px; letter-spacing: 0.1em;
+    }
+    .about-avail {
+      position: absolute; top: 16px; right: 16px;
+      font-family: var(--mono); font-size: 10px; color: var(--accent);
+      background: rgba(9,13,12,0.8); padding: 6px 10px;
+      display: flex; align-items: center; gap: 6px; letter-spacing: 0.1em;
+    }
+    .about-content h2 { font-size: 36px; font-weight: 700; line-height: 1.15; margin-bottom: 24px; letter-spacing: -0.02em; }
+    .about-content p { color: var(--muted); line-height: 1.8; margin-bottom: 16px; }
+    .about-list { list-style: none; margin: 24px 0; }
+    .about-list li { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+    .about-list li span { color: var(--fg); }
+
+    /* ── SKILLS ── */
+    .skills-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .skill-cat { background: var(--bg); padding: 32px; }
+    .skill-cat-title { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      border: 1px solid var(--line); padding: 5px 10px; letter-spacing: 0.08em;
+      transition: all 0.2s; cursor: default;
+    }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── PROJECTS ── */
+    .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .project-card {
+      background: var(--bg); padding: 32px;
+      transition: background 0.2s; position: relative;
+    }
+    .project-card:hover { background: var(--bg2); }
+    .project-card a { text-decoration: none; }
+    .project-num { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.15em; margin-bottom: 16px; }
+    .project-name { font-size: 18px; font-weight: 600; color: var(--fg); margin-bottom: 10px; letter-spacing: -0.01em; }
+    .project-desc { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .project-lang {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      border: 1px solid var(--line); padding: 4px 8px; display: inline-block; letter-spacing: 0.08em;
+    }
+    .project-arrow {
+      position: absolute; top: 32px; right: 32px;
+      font-family: var(--mono); font-size: 14px; color: var(--muted);
+      transition: color 0.2s, transform 0.2s;
+    }
+    .project-card:hover .project-arrow { color: var(--accent); transform: translate(2px, -2px); }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 900; letter-spacing: -0.04em;
+      line-height: 0.95; margin-bottom: 60px;
+    }
+    .section-title .accent { color: var(--accent); }
+
+    /* ── EXPERIENCE ── */
+    .exp-list { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .exp-item { background: var(--bg); padding: 40px; display: grid; grid-template-columns: 180px 1fr; gap: 40px; }
+    .exp-item:hover { background: var(--bg2); }
+    .exp-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 2; }
+    .exp-meta .current { color: var(--accent); font-size: 10px; letter-spacing: 0.15em; }
+    .exp-role { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .exp-org { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .exp-points { list-style: none; }
+    .exp-points li { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 12px; }
+    .exp-points li::before { content: '▸'; color: var(--accent); flex-shrink: 0; }
+
+    /* ── CONTACT ── */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+    .contact-info { display: flex; flex-direction: column; gap: 32px; }
+    .contact-item { border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+    .contact-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 8px; }
+    .contact-val { font-family: var(--mono); font-size: 14px; color: var(--fg); text-decoration: none; transition: color 0.2s; }
+    .contact-val:hover { color: var(--accent); }
+    .social-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .social-link {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      border: 1px solid var(--line); padding: 8px 14px;
+      text-decoration: none; letter-spacing: 0.08em; transition: all 0.2s;
+    }
+    .social-link:hover { border-color: var(--accent); color: var(--accent); }
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.15em; }
+    .form-input {
+      background: var(--bg2); border: 1px solid var(--line); color: var(--fg);
+      padding: 12px 16px; font-family: var(--mono); font-size: 13px;
+      outline: none; transition: border-color 0.2s; width: 100%;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    textarea.form-input { resize: vertical; min-height: 120px; }
+    .form-submit {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 14px 28px;
+      background: transparent; border: 1px solid var(--accent);
+      color: var(--accent); cursor: pointer; transition: all 0.2s; text-align: left;
+    }
+    .form-submit:hover { background: var(--accent); color: #000; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 60px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--line);
+    }
+    .footer-name { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; }
+    .footer-name span { color: var(--accent); }
+    .footer-copy { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .back-top {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      text-decoration: none; letter-spacing: 0.1em; border: 1px solid var(--line);
+      padding: 8px 14px; transition: all 0.2s;
+    }
+    .back-top:hover { border-color: var(--fg); color: var(--fg); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .container { padding: 0 20px; }
+      section { padding: 80px 0; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+      .about-img-wrap { aspect-ratio: 4/3; }
+      .skills-cats { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .exp-item { grid-template-columns: 1fr; gap: 16px; }
+      footer { flex-direction: column; gap: 24px; text-align: center; }
+    }
+
+    /* ── ANIMATIONS ── */
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-text">Loading · Index▸</div>
+  <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+  <div class="loader-text" id="loaderPct">0%</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#home" class="nav-logo">Dr<span>.</span>Iqra</a>
+  <ul class="nav-links">
+    <li><a href="#about">01·About</a></li>
+    <li><a href="#skills">02·Skills</a></li>
+    <li><a href="#projects">03·Projects</a></li>
+    <li><a href="#experience">04·Experience</a></li>
+    <li><a href="#contact">05·Contact</a></li>
+  </ul>
+  <div class="nav-status"><div class="dot"></div>Available for work</div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-meta">
+        <div>N°01·Status <b>Open to new work</b></div>
+        <div>N°02·Focus <b>AI &amp; Data Science</b></div>
+        <div>N°03·GitHub <b>@cemeiq12</b></div>
+      </div>
+      <h1 class="hero-name">
+        <span class="first">Dr Iqra</span>
+        <span class="last">Muhammad.</span>
+      </h1>
+      <p class="hero-sub">Data Scientist &amp; AI Engineer specialising in multi-agent systems, RAG pipelines, healthcare AI, and full-stack intelligent applications.</p>
+      <div class="hero-ctas">
+        <a href="#projects" class="btn btn-primary">See my work →</a>
+        <a href="#contact" class="btn btn-ghost">Get in touch</a>
+        <a href="https://github.com/cemeiq12" target="_blank" class="btn btn-ghost">GitHub ↗</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num counter" data-target="22">0</div><div class="stat-label">Repositories</div></div>
+        <div class="stat"><div class="stat-num counter" data-target="10">0</div><div class="stat-label">AI Projects</div></div>
+        <div class="stat"><div class="stat-num counter" data-target="5">0</div><div class="stat-label">Frameworks</div></div>
+        <div class="stat"><div class="stat-num counter" data-target="3">0</div><div class="stat-label">Languages</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="sec-label">01·Profile·Bio</div>
+    <div class="about-grid fade-in">
+      <div class="about-img-wrap" style="position:relative;overflow:hidden;background:#090D0C;">
+        <canvas id="profileCanvas" style="width:100%;height:100%;display:block;"></canvas>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
+          <div id="profileGlyph" style="font-size:72px;line-height:1;color:var(--accent);font-weight:900;font-family:var(--mono);text-shadow:0 0 40px rgba(124,252,124,0.5);">◈</div>
+          <div style="margin-top:16px;font-family:var(--mono);font-size:13px;color:var(--fg);letter-spacing:0.08em;">Dr Iqra Muhammad</div>
+          <div style="margin-top:6px;font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:0.2em;">@cemeiq12</div>
+          <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 20px;" id="floatingTags"></div>
+        </div>
+        <div class="about-img-label">Fig.01 / Profile</div>
+        <div class="about-avail"><div class="dot"></div>Available</div>
+      </div>
+      <div class="about-content">
+        <h2 class="section-title" style="font-size:clamp(32px,4vw,52px);margin-bottom:24px">About<br/><span class="accent">Me.</span></h2>
+        <p>AI Engineer and Data Scientist with a strong foundation in building intelligent systems that solve real-world problems — from healthcare chatbots to multi-agent automation platforms.</p>
+        <p>I build end-to-end AI applications using CrewAI, LangChain, OpenAI, and modern full-stack tools — shipping from idea to deployment.</p>
+        <ul class="about-list">
+          <li>Specialisation <span>AI / Data Science</span></li>
+          <li>Focus Area <span>Multi-agent Systems · RAG · Healthcare AI</span></li>
+          <li>GitHub <span>github.com/cemeiq12</span></li>
+          <li>Repos <span>22 public repositories</span></li>
+          <li>Contact <span>iqra1804@gmail.com</span></li>
+          <li>Status <span style="color:var(--accent)">● Open to new work</span></li>
+        </ul>
+        <a href="https://github.com/cemeiq12" target="_blank" class="btn btn-ghost" style="margin-top:8px">View GitHub Profile ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="sec-label">02·Stack·Toolkit</div>
+    <h2 class="section-title fade-in">Skills<span class="accent">Set.</span></h2>
+    <div class="skills-cats fade-in">
+      <div class="skill-cat">
+        <div class="skill-cat-title">AI &amp; Machine Learning</div>
+        <div class="skill-tags">
+          <span class="tag">Python</span><span class="tag">Machine Learning</span><span class="tag">Deep Learning</span>
+          <span class="tag">NLP</span><span class="tag">TensorFlow</span><span class="tag">PyTorch</span>
+          <span class="tag">Scikit-learn</span><span class="tag">Neural Networks</span><span class="tag">Computer Vision</span>
+          <span class="tag">YOLO</span><span class="tag">Hugging Face</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title">Generative AI &amp; Agents</div>
+        <div class="skill-tags">
+          <span class="tag">CrewAI</span><span class="tag">LangChain</span><span class="tag">OpenAI</span>
+          <span class="tag">DeepSeek</span><span class="tag">RAG</span><span class="tag">Multi-Agent Systems</span>
+          <span class="tag">Prompt Engineering</span><span class="tag">LLM Apps</span>
+          <span class="tag">Embeddings</span><span class="tag">OpenRouter</span><span class="tag">Vector Search</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title">Full Stack</div>
+        <div class="skill-tags">
+          <span class="tag">React</span><span class="tag">React Native</span><span class="tag">Next.js</span>
+          <span class="tag">TypeScript</span><span class="tag">Node.js</span><span class="tag">Flask</span>
+          <span class="tag">FastAPI</span><span class="tag">Streamlit</span><span class="tag">REST APIs</span>
+          <span class="tag">MongoDB</span><span class="tag">PostgreSQL</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title">Data Science</div>
+        <div class="skill-tags">
+          <span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span>
+          <span class="tag">Seaborn</span><span class="tag">Jupyter</span><span class="tag">Data Analysis</span>
+          <span class="tag">Feature Engineering</span><span class="tag">Statistical Modelling</span>
+          <span class="tag">EDA</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title">Cloud &amp; DevOps</div>
+        <div class="skill-tags">
+          <span class="tag">Docker</span><span class="tag">GitHub Actions</span><span class="tag">CI/CD</span>
+          <span class="tag">Git</span><span class="tag">Linux</span><span class="tag">Vercel</span>
+          <span class="tag">GitHub Pages</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="skill-cat-title">Integrations &amp; APIs</div>
+        <div class="skill-tags">
+          <span class="tag">Gmail API</span><span class="tag">OpenAI API</span><span class="tag">Cloudflare Workers</span>
+          <span class="tag">Stripe</span><span class="tag">Firebase</span><span class="tag">WebRTC</span>
+          <span class="tag">WebSockets</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="sec-label">03·Projects·Field · Live from GitHub · @cemeiq12</div>
+    <h2 class="section-title fade-in">Projects<span class="accent">Field.</span></h2>
+    <div class="projects-grid fade-in">
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/maternal-healthcare-assistant" target="_blank">
+          <div class="project-num">N°01 / Python · CrewAI</div>
+          <div class="project-name">Maternal Healthcare Assistant</div>
+          <div class="project-desc">AI-powered maternal healthcare assistant with multi-agent system using CrewAI framework. Intelligent agents collaborate to provide contextual health guidance.</div>
+          <span class="project-lang">Python</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/CycleSense" target="_blank">
+          <div class="project-num">N°02 / TypeScript · React Native</div>
+          <div class="project-name">CycleSense</div>
+          <div class="project-desc">Complete React Native period tracker app. A health-focused mobile application built for women's wellness tracking with an intuitive UI.</div>
+          <span class="project-lang">TypeScript</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/linkedin-thought-leadership-rag" target="_blank">
+          <div class="project-num">N°03 / Python · RAG</div>
+          <div class="project-name">LinkedIn RAG System</div>
+          <div class="project-desc">Advanced RAG system for personalised LinkedIn thought leadership content generation. Embeds, retrieves, and generates context-aware professional content.</div>
+          <span class="project-lang">Python</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/email-auto-responder-agent" target="_blank">
+          <div class="project-num">N°04 / Python · OpenAI</div>
+          <div class="project-name">Email Auto-Responder Agent</div>
+          <div class="project-desc">AI-powered email auto-responder using OpenAI and Gmail API. Autonomously reads, classifies, and drafts context-aware replies.</div>
+          <span class="project-lang">Python</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/instagram-management-agent" target="_blank">
+          <div class="project-num">N°05 / Python · CrewAI</div>
+          <div class="project-name">Instagram Management Agent</div>
+          <div class="project-desc">AI-powered Instagram management agent using CrewAI for content creation, hashtag optimisation, and engagement analysis.</div>
+          <span class="project-lang">Python</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/meeting-prep-agent" target="_blank">
+          <div class="project-num">N°06 / Python · CrewAI</div>
+          <div class="project-name">Meeting Prep Agent</div>
+          <div class="project-desc">Intelligent meeting preparation system powered by CrewAI. Researches participants, analyses industry trends, and develops strategic talking points.</div>
+          <span class="project-lang">Python</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/simple-deepseek-chatbot" target="_blank">
+          <div class="project-num">N°07 / Python · Streamlit</div>
+          <div class="project-name">DeepSeek Chatbot</div>
+          <div class="project-desc">Simple chatbot using DeepSeek R1 AI models through the OpenRouter API. Available in both Streamlit web interface and CLI versions.</div>
+          <span class="project-lang">Python</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/feedforward-neural-network" target="_blank">
+          <div class="project-num">N°08 / Python · ML</div>
+          <div class="project-name">Feedforward Neural Network</div>
+          <div class="project-desc">Custom-built feedforward neural network implementation in Python. Core deep learning architecture built from scratch for educational and practical use.</div>
+          <span class="project-lang">Python</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/voice-bridge-kids" target="_blank">
+          <div class="project-num">N°09 / TypeScript</div>
+          <div class="project-name">Voice Bridge Kids</div>
+          <div class="project-desc">Voice-powered application designed for children, bridging communication through intelligent voice interaction built with TypeScript.</div>
+          <span class="project-lang">TypeScript</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/marathon-agent" target="_blank">
+          <div class="project-num">N°10 / TypeScript · Agent</div>
+          <div class="project-name">Marathon Agent</div>
+          <div class="project-desc">Autonomous marathon/task-running agent built with TypeScript. A persistent agent architecture designed for long-running autonomous workflows.</div>
+          <span class="project-lang">TypeScript</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/voca-coach" target="_blank">
+          <div class="project-num">N°11 / TypeScript</div>
+          <div class="project-name">Voca Coach</div>
+          <div class="project-desc">Vocabulary coaching application built with TypeScript. An intelligent learning tool that adapts to user progress for effective language skill building.</div>
+          <span class="project-lang">TypeScript</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+      <div class="project-card">
+        <a href="https://github.com/cemeiq12/500-AI-Agents-Projects" target="_blank">
+          <div class="project-num">N°12 / Collection</div>
+          <div class="project-name">500 AI Agents Projects</div>
+          <div class="project-desc">Curated collection of AI agent use cases across healthcare, finance, education, retail. Practical applications and open-source implementations.</div>
+          <span class="project-lang">Research</span>
+        </a>
+        <div class="project-arrow">↗</div>
+      </div>
+
+    </div>
+    <div style="margin-top:32px;text-align:center">
+      <a href="https://github.com/cemeiq12?tab=repositories" target="_blank" class="btn btn-ghost">View all 22 repositories on GitHub ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="sec-label">04·Experience·Track</div>
+    <h2 class="section-title fade-in">Work<span class="accent">Log.</span></h2>
+    <div class="exp-list fade-in">
+      <div class="exp-item">
+        <div class="exp-meta">
+          <div class="current">CURRENT</div>
+          <div>2025 → Now</div>
+          <div style="margin-top:8px">AI Engineer</div>
+        </div>
+        <div>
+          <div class="exp-role">AI Engineer &amp; Data Scientist</div>
+          <div class="exp-org">Independent / Freelance</div>
+          <ul class="exp-points">
+            <li>Built multi-agent AI systems using CrewAI for healthcare, social media, and productivity domains.</li>
+            <li>Designed RAG pipelines for context-aware content generation and intelligent document search.</li>
+            <li>Developed full-stack applications with React Native, TypeScript, Python, and modern AI APIs.</li>
+            <li>Shipped 22+ open-source repositories across AI, ML, and mobile development.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-meta">
+          <div>2025</div>
+          <div style="margin-top:8px">Healthcare AI</div>
+        </div>
+        <div>
+          <div class="exp-role">Healthcare AI Projects</div>
+          <div class="exp-org">Maternal Healthcare · CycleSense · Voice Bridge</div>
+          <ul class="exp-points">
+            <li>Built AI-powered maternal healthcare assistant with multi-agent CrewAI architecture.</li>
+            <li>Developed CycleSense — a complete React Native women's health tracker.</li>
+            <li>Created Voice Bridge Kids — a voice-powered communication app for children.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="sec-label">05·Contact·Touch</div>
+    <h2 class="section-title fade-in">Get in<span class="accent">Touch.</span></h2>
+    <div class="contact-grid fade-in">
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="contact-label">N°01 · Email</div>
+          <a href="mailto:iqra1804@gmail.com" class="contact-val">iqra1804@gmail.com</a>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label">N°02 · GitHub</div>
+          <a href="https://github.com/cemeiq12" target="_blank" class="contact-val">github.com/cemeiq12</a>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label">N°03 · Elsewhere</div>
+          <div class="social-links">
+            <a href="https://github.com/cemeiq12" target="_blank" class="social-link">GitHub</a>
+            <a href="mailto:iqra1804@gmail.com" class="social-link">Email</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label">N°04 · Response time</div>
+          <div class="contact-val">~24h</div>
+        </div>
+      </div>
+      <div>
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">N°01 · Name</label>
+            <input class="form-input" type="text" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">N°02 · Email</label>
+            <input class="form-input" type="email" placeholder="your@email.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">N°03 · Subject</label>
+            <input class="form-input" type="text" placeholder="Project inquiry, collaboration..." required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">N°04 · Message</label>
+            <textarea class="form-input" placeholder="Tell me about your project..." required></textarea>
+          </div>
+          <button type="submit" class="form-submit">Send message →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-name">Dr Iqra<span>.</span></div>
+    <div class="footer-copy" style="margin-top:8px">Data Scientist &amp; AI Engineer</div>
+  </div>
+  <div class="footer-copy">© 2026 Dr Iqra Muhammad · Built with ♥</div>
+  <a href="#home" class="back-top">↑ Back to top</a>
+</footer>
+
+<script>
+  // ── LOADER
+  const fill = document.getElementById('loaderFill');
+  const pct = document.getElementById('loaderPct');
+  const loader = document.getElementById('loader');
+  let p = 0;
+  const iv = setInterval(() => {
+    p += Math.random() * 15;
+    if (p >= 100) { p = 100; clearInterval(iv); setTimeout(() => { loader.classList.add('hidden'); }, 300); }
+    fill.style.width = p + '%';
+    pct.textContent = Math.floor(p) + '%';
+  }, 80);
+
+  // ── COUNTER ANIMATION
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = target / 40;
+    const iv = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(iv); }
+      el.textContent = Math.floor(current);
+    }, 30);
+  }
+
+  // ── INTERSECTION OBSERVER
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        e.target.querySelectorAll('.counter').forEach(animateCounter);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  document.querySelectorAll('.counter').forEach(el => {
+    const heroObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) { animateCounter(el); heroObserver.disconnect(); }
+    }, { threshold: 0.5 });
+    heroObserver.observe(el);
+  });
+
+  // ── FORM SUBMIT
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = 'Message sent ✓';
+    btn.style.borderColor = 'var(--accent)';
+    btn.style.color = 'var(--accent)';
+    setTimeout(() => { btn.textContent = 'Send message →'; e.target.reset(); }, 3000);
+  }
+
+  // ── PROFILE CANVAS ANIMATION
+  (function() {
+    const canvas = document.getElementById('profileCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const wrap = canvas.parentElement;
+
+    function resize() {
+      canvas.width = wrap.offsetWidth;
+      canvas.height = wrap.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Floating particles
+    const particles = Array.from({length: 60}, () => ({
+      x: Math.random(), y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0003,
+      vy: (Math.random() - 0.5) * 0.0003,
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random()
+    }));
+
+    // Neural net nodes
+    const nodes = Array.from({length: 18}, (_, i) => ({
+      x: 0.1 + Math.random() * 0.8,
+      y: 0.1 + Math.random() * 0.8,
+      pulse: Math.random() * Math.PI * 2,
+      speed: 0.01 + Math.random() * 0.02
+    }));
+
+    // Floating skill tags
+    const tags = ['Python','RAG','CrewAI','AI','ML','NLP'];
+    const tagEls = document.getElementById('floatingTags');
+    if (tagEls) {
+      tags.forEach(t => {
+        const el = document.createElement('span');
+        el.textContent = t;
+        el.style.cssText = 'font-family:var(--mono);font-size:9px;color:var(--muted);border:1px solid rgba(124,252,124,0.2);padding:3px 7px;letter-spacing:0.1em;';
+        tagEls.appendChild(el);
+      });
+    }
+
+    // Glyph rotation
+    const glyph = document.getElementById('profileGlyph');
+    let glyphAngle = 0;
+
+    let frame = 0;
+    function draw() {
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Background grid
+      ctx.strokeStyle = 'rgba(124,252,124,0.04)';
+      ctx.lineWidth = 1;
+      const gridSize = 32;
+      for (let x = 0; x < W; x += gridSize) {
+        ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += gridSize) {
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+      }
+
+      // Radial glow from center
+      const cx = W/2, cy = H * 0.42;
+      const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.5);
+      grd.addColorStop(0, 'rgba(124,252,124,0.07)');
+      grd.addColorStop(1, 'rgba(9,13,12,0)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, W, H);
+
+      // Neural connections
+      nodes.forEach((n, i) => {
+        n.pulse += n.speed;
+        nodes.forEach((m, j) => {
+          if (j <= i) return;
+          const dx = (n.x - m.x) * W, dy = (n.y - m.y) * H;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < W * 0.28) {
+            const alpha = (1 - dist / (W * 0.28)) * 0.18;
+            ctx.strokeStyle = `rgba(124,252,124,${alpha})`;
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(n.x*W, n.y*H);
+            ctx.lineTo(m.x*W, m.y*H);
+            ctx.stroke();
+          }
+        });
+      });
+
+      // Neural node dots
+      nodes.forEach(n => {
+        const pulse = (Math.sin(n.pulse) + 1) / 2;
+        ctx.beginPath();
+        ctx.arc(n.x*W, n.y*H, 2 + pulse, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(124,252,124,${0.3 + pulse * 0.5})`;
+        ctx.fill();
+      });
+
+      // Floating particles
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
+        if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x*W, p.y*H, p.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(124,252,124,${0.15 + p.a * 0.2})`;
+        ctx.fill();
+      });
+
+      // Scanning line
+      const scanY = (frame * 0.5) % H;
+      const scanGrd = ctx.createLinearGradient(0, scanY - 20, 0, scanY + 4);
+      scanGrd.addColorStop(0, 'rgba(124,252,124,0)');
+      scanGrd.addColorStop(1, 'rgba(124,252,124,0.06)');
+      ctx.fillStyle = scanGrd;
+      ctx.fillRect(0, scanY - 20, W, 24);
+
+      // Glyph gentle spin
+      glyphAngle += 0.003;
+      if (glyph) glyph.style.transform = `rotate(${glyphAngle}rad)`;
+
+      frame++;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // ── ACTIVE NAV
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--fg)' : '';
+    });
+  });
+</script>
+</body>
+</html>
